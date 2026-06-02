@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Little Tokio — Teppanyaki × Izakaya · Tampines</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;800&family=Zen+Kaku+Gothic+New:wght@300;400;700&family=Noto+Serif+JP:wght@200;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0c0a;
+    --washi: #f5f0e8;
+    --red: #c0392b;
+    --gold: #b8973a;
+    --smoke: #e8e2d6;
+    --charcoal: #2a2420;
+    --dim: #6b5e52;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    background: var(--ink);
+    color: var(--washi);
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.5;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.4rem 3rem;
+    background: linear-gradient(to bottom, rgba(15,12,10,0.95), transparent);
+    backdrop-filter: blur(2px);
+  }
+
+  .nav-logo {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1.35rem;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--smoke);
+    text-decoration: none;
+    opacity: 0.8;
+    transition: opacity 0.2s, color 0.2s;
+  }
+
+  .nav-links a:hover { opacity: 1; color: var(--gold); }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 6vw 10vh;
+    overflow: hidden;
+    background: #0a0806;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 70% at 70% 40%, rgba(192,57,43,0.12) 0%, transparent 65%),
+      radial-gradient(ellipse 40% 50% at 30% 60%, rgba(184,151,58,0.07) 0%, transparent 60%);
+  }
+
+  /* Japanese lantern decorations */
+  .lanterns {
+    position: absolute;
+    top: 0; right: 10%;
+    display: flex;
+    gap: 3rem;
+    z-index: 1;
+  }
+
+  .lantern {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: sway 4s ease-in-out infinite;
+  }
+
+  .lantern:nth-child(2) { animation-delay: -1.5s; animation-duration: 5s; }
+  .lantern:nth-child(3) { animation-delay: -3s; animation-duration: 4.5s; }
+
+  @keyframes sway {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+  }
+
+  .lantern-string {
+    width: 1px;
+    height: 120px;
+    background: linear-gradient(to bottom, rgba(184,151,58,0.6), rgba(184,151,58,0.2));
+  }
+
+  .lantern-body {
+    width: 36px;
+    height: 55px;
+    background: radial-gradient(ellipse at 40% 40%, rgba(220,60,40,0.95), rgba(150,20,10,0.9));
+    border-radius: 45% 45% 50% 50%;
+    box-shadow: 0 0 25px rgba(220,60,40,0.5), 0 0 60px rgba(220,60,40,0.2), inset 0 0 20px rgba(255,180,50,0.3);
+    position: relative;
+  }
+
+  .lantern-body::before, .lantern-body::after {
+    content: '';
+    position: absolute;
+    left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.3);
+    width: 80%;
+    height: 1px;
+  }
+  .lantern-body::before { top: 33%; }
+  .lantern-body::after { top: 66%; }
+
+  .hero-kanji {
+    position: absolute;
+    right: 5vw;
+    top: 50%;
+    transform: translateY(-50%);
+    writing-mode: vertical-rl;
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 200;
+    font-size: clamp(4rem, 8vw, 9rem);
+    color: rgba(184,151,58,0.15);
+    letter-spacing: 0.1em;
+    line-height: 1;
+    user-select: none;
+    z-index: 1;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 700px;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: clamp(3.5rem, 9vw, 8rem);
+    font-weight: 800;
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.5s forwards;
+  }
+
+  .hero-title em {
+    display: block;
+    font-style: normal;
+    color: var(--red);
+    font-size: 0.45em;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-top: 0.3em;
+  }
+
+  .hero-desc {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: rgba(245,240,232,0.65);
+    max-width: 480px;
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.7s forwards;
+  }
+
+  .hero-ctas {
+    display: flex;
+    gap: 1.2rem;
+    align-items: center;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.9s forwards;
+  }
+
+  .btn-primary {
+    display: inline-block;
+    padding: 0.85rem 2.2rem;
+    background: var(--red);
+    color: var(--washi);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background 0.25s, transform 0.2s;
+  }
+
+  .btn-primary:hover { background: #a93226; transform: translateY(-2px); }
+
+  .btn-ghost {
+    display: inline-block;
+    padding: 0.85rem 2.2rem;
+    border: 1px solid rgba(245,240,232,0.3);
+    color: var(--smoke);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: border-color 0.25s, color 0.25s;
+  }
+
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2.5rem;
+    right: 3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    animation: fadeIn 1s 1.5s forwards;
+    z-index: 2;
+  }
+
+  .hero-scroll span {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.4);
+    writing-mode: vertical-rl;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollPulse {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0 6vw;
+    margin: 5rem 0;
+  }
+
+  .divider-line { flex: 1; height: 1px; background: rgba(245,240,232,0.1); }
+
+  .divider-mark {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.2rem;
+    color: var(--gold);
+    opacity: 0.6;
+  }
+
+  /* ── ABOUT ── */
+  .about {
+    padding: 8rem 6vw;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+  }
+
+  .about-visual {
+    position: relative;
+  }
+
+  .about-img-frame {
+    width: 100%;
+    aspect-ratio: 3/4;
+    background: var(--charcoal);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Teppanyaki grid illustration */
+  .teppan-art {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1a1210 0%, #2d1f18 50%, #1a1210 100%);
+    position: relative;
+  }
+
+  .teppan-art::before {
+    content: '鉄板';
+    font-family: 'Noto Serif JP', serif;
+    font-size: 7rem;
+    color: rgba(184,151,58,0.08);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+  }
+
+  .food-icons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    padding: 2rem;
+    font-size: 2.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .food-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(184,151,58,0.15);
+    transition: all 0.3s;
+    cursor: default;
+  }
+
+  .food-icon:hover {
+    background: rgba(192,57,43,0.15);
+    border-color: rgba(192,57,43,0.4);
+    transform: scale(1.05);
+  }
+
+  .about-corner {
+    position: absolute;
+    bottom: -1.5rem;
+    right: -1.5rem;
+    width: 100px;
+    height: 100px;
+    background: var(--red);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 2.5rem;
+    color: rgba(255,255,255,0.9);
+  }
+
+  .about-text { }
+
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-label::after {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.5;
+  }
+
+  .section-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 600;
+    line-height: 1.15;
+    margin-bottom: 1.8rem;
+    letter-spacing: -0.01em;
+  }
+
+  .section-title strong {
+    color: var(--red);
+    font-weight: 800;
+  }
+
+  .about-body {
+    font-size: 0.9rem;
+    line-height: 1.9;
+    color: rgba(245,240,232,0.6);
+    font-weight: 300;
+    margin-bottom: 2rem;
+  }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid rgba(245,240,232,0.08);
+  }
+
+  .stat-number {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+
+  .stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.4);
+  }
+
+  /* ── MENU ── */
+  .menu {
+    padding: 8rem 6vw;
+    background: var(--charcoal);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .menu::before {
+    content: 'MENU';
+    position: absolute;
+    top: 2rem;
+    right: -2rem;
+    font-family: 'Shippori Mincho', serif;
+    font-size: 12rem;
+    font-weight: 800;
+    color: rgba(245,240,232,0.02);
+    letter-spacing: -0.05em;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 5rem;
+  }
+
+  .menu-categories {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .menu-tab {
+    padding: 0.5rem 1.2rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    background: none;
+    border: 1px solid rgba(245,240,232,0.15);
+    color: rgba(245,240,232,0.5);
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .menu-tab.active, .menu-tab:hover {
+    background: var(--red);
+    border-color: var(--red);
+    color: var(--washi);
+  }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: rgba(245,240,232,0.06);
+  }
+
+  .menu-item {
+    background: var(--charcoal);
+    padding: 2rem;
+    transition: background 0.25s;
+    position: relative;
+  }
+
+  .menu-item:hover {
+    background: #332820;
+  }
+
+  .menu-item-tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.6rem;
+    opacity: 0.8;
+  }
+
+  .menu-item-name {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+
+  .menu-item-jp {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.75rem;
+    color: rgba(245,240,232,0.3);
+    margin-bottom: 0.8rem;
+  }
+
+  .menu-item-desc {
+    font-size: 0.78rem;
+    line-height: 1.6;
+    color: rgba(245,240,232,0.45);
+    font-weight: 300;
+    margin-bottom: 1.2rem;
+  }
+
+  .menu-item-price {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--gold);
+  }
+
+  .menu-item-price span {
+    font-size: 0.7rem;
+    color: rgba(245,240,232,0.3);
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-weight: 300;
+    letter-spacing: 0.05em;
+  }
+
+  .menu-badge {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    background: var(--red);
+    color: white;
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.5rem;
+  }
+
+  /* ── EXPERIENCE ── */
+  .experience {
+    padding: 8rem 6vw;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+  }
+
+  .exp-visual {
+    position: relative;
+    height: 500px;
+  }
+
+  .exp-card {
+    position: absolute;
+    background: var(--charcoal);
+    border: 1px solid rgba(245,240,232,0.07);
+    padding: 2rem;
+    transition: transform 0.3s;
+  }
+
+  .exp-card:hover { transform: translateY(-6px); }
+
+  .exp-card-1 {
+    top: 0; left: 0;
+    width: 58%;
+    aspect-ratio: 4/3;
+    background: linear-gradient(135deg, #1e1510, #2a1f15);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    font-size: 3rem;
+    padding: 1.5rem;
+    overflow: hidden;
+  }
+
+  .exp-card-1::before {
+    content: '居酒屋';
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    font-family: 'Noto Serif JP', serif;
+    font-weight: 200;
+    font-size: 3.5rem;
+    color: rgba(192,57,43,0.2);
+    line-height: 1;
+  }
+
+  .exp-card-2 {
+    bottom: 0; right: 0;
+    width: 55%;
+    padding: 1.8rem;
+  }
+
+  .exp-card-3 {
+    bottom: 30%; left: 25%;
+    width: 50%;
+    padding: 1.5rem;
+    background: var(--red);
+  }
+
+  .exp-card-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.5);
+    margin-bottom: 0.5rem;
+  }
+
+  .exp-card-3 .exp-card-label { color: rgba(255,255,255,0.6); }
+
+  .exp-card-value {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .exp-card-3 .exp-card-value { color: white; }
+
+  .rating-stars {
+    display: flex;
+    gap: 0.2rem;
+    margin-top: 0.6rem;
+  }
+
+  .star {
+    width: 12px;
+    height: 12px;
+    background: var(--gold);
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  }
+
+  .exp-text {}
+
+  .features {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .feature {
+    display: flex;
+    gap: 1.2rem;
+    align-items: flex-start;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(245,240,232,0.06);
+  }
+
+  .feature:last-child { border-bottom: none; }
+
+  .feature-icon {
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    width: 3rem;
+    height: 3rem;
+    background: rgba(192,57,43,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(192,57,43,0.2);
+    margin-top: 0.1rem;
+  }
+
+  .feature-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+  }
+
+  .feature-desc {
+    font-size: 0.8rem;
+    line-height: 1.7;
+    color: rgba(245,240,232,0.45);
+    font-weight: 300;
+  }
+
+  /* ── TESTIMONIALS ── */
+  .testimonials {
+    padding: 8rem 6vw;
+    background: var(--charcoal);
+    text-align: center;
+  }
+
+  .reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 4rem;
+  }
+
+  .review-card {
+    background: var(--ink);
+    padding: 2.5rem;
+    text-align: left;
+    position: relative;
+    border-bottom: 3px solid transparent;
+    transition: border-color 0.3s;
+  }
+
+  .review-card:hover { border-bottom-color: var(--red); }
+
+  .review-quote {
+    font-size: 4rem;
+    color: var(--red);
+    font-family: 'Shippori Mincho', serif;
+    line-height: 0.5;
+    margin-bottom: 1.2rem;
+    opacity: 0.6;
+  }
+
+  .review-text {
+    font-size: 0.85rem;
+    line-height: 1.8;
+    color: rgba(245,240,232,0.65);
+    font-weight: 300;
+    font-style: italic;
+    margin-bottom: 1.5rem;
+  }
+
+  .review-author {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .review-platform {
+    font-size: 0.65rem;
+    color: rgba(245,240,232,0.3);
+    margin-top: 0.2rem;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── VISIT ── */
+  .visit {
+    padding: 8rem 6vw;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: start;
+  }
+
+  .info-block {
+    margin-bottom: 3rem;
+  }
+
+  .info-block-title {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid rgba(245,240,232,0.08);
+  }
+
+  .info-rows { display: flex; flex-direction: column; gap: 0.6rem; }
+
+  .info-row {
+    display: flex;
+    gap: 1.5rem;
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  .info-row-key {
+    color: rgba(245,240,232,0.4);
+    min-width: 80px;
+    font-weight: 300;
+    font-size: 0.78rem;
+  }
+
+  .info-row-val { color: var(--washi); font-weight: 400; }
+
+  .map-placeholder {
+    aspect-ratio: 4/3;
+    background: var(--charcoal);
+    border: 1px solid rgba(245,240,232,0.07);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    text-decoration: none;
+    transition: border-color 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .map-placeholder:hover { border-color: var(--red); }
+
+  .map-placeholder::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(192,57,43,0.08) 0%, transparent 70%);
+  }
+
+  /* Map grid lines */
+  .map-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(245,240,232,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,240,232,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .map-pin {
+    font-size: 2.5rem;
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 0 10px rgba(192,57,43,0.5));
+  }
+
+  .map-address {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 0.9rem;
+    color: var(--gold);
+    text-align: center;
+    line-height: 1.5;
+    position: relative;
+    z-index: 1;
+  }
+
+  .map-cta {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.4);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 4rem 6vw;
+    background: #080604;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 3rem;
+    align-items: end;
+    border-top: 1px solid rgba(245,240,232,0.05);
+  }
+
+  .footer-brand {}
+
+  .footer-logo {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1.5rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+  }
+
+  .footer-tagline {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: rgba(245,240,232,0.3);
+    text-transform: uppercase;
+  }
+
+  .footer-links { display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .footer-links a {
+    font-size: 0.78rem;
+    color: rgba(245,240,232,0.45);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--gold); }
+
+  .footer-bottom {
+    font-size: 0.65rem;
+    color: rgba(245,240,232,0.2);
+    letter-spacing: 0.1em;
+    text-align: right;
+  }
+
+  .footer-jp {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 2rem;
+    color: rgba(184,151,58,0.15);
+    line-height: 1;
+    margin-top: 1rem;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .nav-links { gap: 1.5rem; }
+    .hero { padding: 0 5vw 8vh; }
+    .about, .experience, .visit { grid-template-columns: 1fr; gap: 3rem; }
+    .about-visual { order: -1; }
+    .exp-visual { display: none; }
+    .menu-grid { grid-template-columns: 1fr 1fr; }
+    .reviews-grid { grid-template-columns: 1fr; }
+    .menu-header { flex-direction: column; align-items: flex-start; gap: 2rem; }
+    footer { grid-template-columns: 1fr; }
+    .footer-bottom { text-align: left; }
+    .hero-kanji { display: none; }
+    .lanterns { display: none; }
+    .about-stats { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  @media (max-width: 600px) {
+    .menu-grid { grid-template-columns: 1fr; }
+    .about-stats { grid-template-columns: 1fr 1fr; }
+    .menu-categories { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Little Tokio</a>
+  <ul class="nav-links">
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#experience">About</a></li>
+    <li><a href="#visit">Visit</a></li>
+    <li><a href="tel:+6569040866">Reserve</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+
+  <div class="lanterns">
+    <div class="lantern">
+      <div class="lantern-string"></div>
+      <div class="lantern-body"></div>
+    </div>
+    <div class="lantern">
+      <div class="lantern-string" style="height:90px"></div>
+      <div class="lantern-body" style="width:28px;height:44px"></div>
+    </div>
+    <div class="lantern">
+      <div class="lantern-string" style="height:140px"></div>
+      <div class="lantern-body"></div>
+    </div>
+  </div>
+
+  <div class="hero-kanji">居酒屋<br>鉄板焼</div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">Tampines · Singapore · Est. 2022</p>
+    <h1 class="hero-title">
+      Little<br>Tokio
+      <em>Teppanyaki × Izakaya</em>
+    </h1>
+    <p class="hero-desc">
+      A heartland izakaya where the grill never stops and the sake flows freely.
+      Yakitori skewers, sizzling teppanyaki, and bold Japanese flavors —
+      cooked by a chef who trained in fine dining.
+    </p>
+    <div class="hero-ctas">
+      <a href="#menu" class="btn-primary">View Menu</a>
+      <a href="#visit" class="btn-ghost">Find Us</a>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="experience">
+  <div class="about-visual">
+    <div class="about-img-frame">
+      <div class="teppan-art">
+        <div class="food-icons">
+          <div class="food-icon">🍢</div>
+          <div class="food-icon">🥩</div>
+          <div class="food-icon">🍣</div>
+          <div class="food-icon">🦑</div>
+          <div class="food-icon">🍺</div>
+          <div class="food-icon">🥟</div>
+          <div class="food-icon">🍜</div>
+          <div class="food-icon">🦐</div>
+          <div class="food-icon">🥚</div>
+        </div>
+      </div>
+    </div>
+    <div class="about-corner">東</div>
+  </div>
+
+  <div class="about-text">
+    <p class="section-label">Our Story</p>
+    <h2 class="section-title">Heartland Flavors,<br><strong>Fine-Dining Soul</strong></h2>
+    <p class="about-body">
+      Tucked under the HDB blocks of Tampines Street 81, Little Tokio is not your ordinary neighbourhood eatery. Our chef — formerly of Lawry's The Prime Rib — brings restaurant-grade technique to every skewer, every slab of teppanyaki, every delicate bowl of miso.
+    </p>
+    <p class="about-body">
+      Anime soundtracks set the mood. A giant Godzilla cat mural watches over your table. Cold beer keeps the night going. This is izakaya living — affordable, generous, and deeply satisfying.
+    </p>
+
+    <div class="about-stats">
+      <div>
+        <div class="stat-number">22+</div>
+        <div class="stat-label">Skewer Varieties</div>
+      </div>
+      <div>
+        <div class="stat-number">$1.90</div>
+        <div class="stat-label">From Per Skewer</div>
+      </div>
+      <div>
+        <div class="stat-number">5★</div>
+        <div class="stat-label">Guest Rating</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"><div class="divider-line"></div><div class="divider-mark">◆</div><div class="divider-line"></div></div>
+
+<!-- MENU -->
+<section class="menu" id="menu">
+  <div class="menu-header">
+    <div>
+      <p class="section-label">What We Serve</p>
+      <h2 class="section-title">The Menu</h2>
+    </div>
+    <div class="menu-categories">
+      <button class="menu-tab active" onclick="filterMenu('all', this)">All</button>
+      <button class="menu-tab" onclick="filterMenu('yaki', this)">Yakitori</button>
+      <button class="menu-tab" onclick="filterMenu('teppan', this)">Teppanyaki</button>
+      <button class="menu-tab" onclick="filterMenu('sides', this)">Sides</button>
+    </div>
+  </div>
+
+  <div class="menu-grid" id="menuGrid">
+
+    <div class="menu-item" data-cat="yaki">
+      <div class="menu-badge">Popular</div>
+      <div class="menu-item-tag">Yakitori · Skewers</div>
+      <div class="menu-item-name">Unagi Skewer</div>
+      <div class="menu-item-jp">うなぎ</div>
+      <div class="menu-item-desc">Premium freshwater eel, glazed with housemade tare sauce and kissed by the charcoal grill.</div>
+      <div class="menu-item-price">$4.90 <span>/ skewer</span></div>
+    </div>
+
+    <div class="menu-item" data-cat="teppan">
+      <div class="menu-badge">Chef's Pick</div>
+      <div class="menu-item-tag">Teppanyaki · Mains</div>
+      <div class="menu-item-name">Ikayaki Set</div>
+      <div class="menu-item-jp">イカ焼き</div>
+      <div class="menu-item-desc">Whole grilled squid sizzled on the iron plate, served with fried rice, miso, salad & pickles.</div>
+      <div class="menu-item-price">$16.90 <span>+ GST</span></div>
+    </div>
+
+    <div class="menu-item" data-cat="teppan">
+      <div class="menu-item-tag">Teppanyaki · Mains</div>
+      <div class="menu-item-name">Wagyu Beef Steak</div>
+      <div class="menu-item-jp">和牛ステーキ</div>
+      <div class="menu-item-desc">Marble-rich wagyu seared on the hot plate to your liking. A heartland luxury worth every cent.</div>
+      <div class="menu-item-price">$23.90 <span>+ GST</span></div>
+    </div>
+
+    <div class="menu-item" data-cat="teppan">
+      <div class="menu-item-tag">Teppanyaki · Mains</div>
+      <div class="menu-item-name">Teriyaki Chicken Set</div>
+      <div class="menu-item-jp">照り焼きチキン</div>
+      <div class="menu-item-desc">Classic Japanese comfort — tender chicken glazed in sweet-savory teriyaki, served with rice & miso.</div>
+      <div class="menu-item-price">$10.90 <span>+ GST</span></div>
+    </div>
+
+    <div class="menu-item" data-cat="yaki">
+      <div class="menu-item-tag">Yakitori · Skewers</div>
+      <div class="menu-item-name">Ebi Skewer</div>
+      <div class="menu-item-jp">海老串</div>
+      <div class="menu-item-desc">Juicy tiger prawns threaded on bamboo, grilled with a whisper of salt and citrus.</div>
+      <div class="menu-item-price">$2.90 <span>/ skewer</span></div>
+    </div>
+
+    <div class="menu-item" data-cat="yaki">
+      <div class="menu-item-tag">Yakitori · Skewers</div>
+      <div class="menu-item-name">Gyu Tsukune</div>
+      <div class="menu-item-jp">牛つくね</div>
+      <div class="menu-item-desc">Hand-rolled Wagyu beef ball skewer, seasoned with ginger and green onion. Tender and deeply savory.</div>
+      <div class="menu-item-price">$2.90 <span>/ skewer</span></div>
+    </div>
+
+    <div class="menu-item" data-cat="sides">
+      <div class="menu-item-tag">Sides · Starters</div>
+      <div class="menu-item-name">Aburi Mentaiko Gyoza</div>
+      <div class="menu-item-jp">炙り明太子餃子</div>
+      <div class="menu-item-desc">Crispy pan-fried dumplings topped with torched spicy cod roe. Rich, smoky, and addictive. (4 pcs)</div>
+      <div class="menu-item-price">$5.90 <span>+ GST</span></div>
+    </div>
+
+    <div class="menu-item" data-cat="sides">
+      <div class="menu-badge">Must Try</div>
+      <div class="menu-item-tag">Desserts</div>
+      <div class="menu-item-name">Japanese Milk Pudding</div>
+      <div class="menu-item-jp">ミルクプリン</div>
+      <div class="menu-item-desc">Silky-jiggly milk pudding crowned with matcha crumble and raspberry purée. The perfect sweet finish.</div>
+      <div class="menu-item-price">$4.50 <span>+ GST</span></div>
+    </div>
+
+    <div class="menu-item" data-cat="sides">
+      <div class="menu-item-tag">Desserts</div>
+      <div class="menu-item-name">Coconut Pandan Waffle Ice Cream</div>
+      <div class="menu-item-jp">パンダンワッフル</div>
+      <div class="menu-item-desc">Crisp pandan-infused waffle paired with tropical coconut ice cream. Southeast Asia meets Japan.</div>
+      <div class="menu-item-price">From $6.90 <span>+ GST</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="experience">
+  <div class="exp-visual">
+
+    <div class="exp-card exp-card-1">
+      <div style="font-family:'Shippori Mincho',serif;font-size:1rem;font-weight:600;position:relative;z-index:1;">
+        The Izakaya Vibe
+      </div>
+      <div style="font-size:0.75rem;color:rgba(245,240,232,0.45);margin-top:0.3rem;position:relative;z-index:1;font-weight:300;">
+        Anime soundtracks · Cold beer · Good company
+      </div>
+    </div>
+
+    <div class="exp-card exp-card-3">
+      <div class="exp-card-label">Guest Rating</div>
+      <div class="exp-card-value">Outstanding 5.0 / 5</div>
+      <div class="rating-stars">
+        <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+      </div>
+    </div>
+
+    <div class="exp-card exp-card-2">
+      <div class="exp-card-label">Opening Hours</div>
+      <div class="exp-card-value">Tue – Sun<br>11:30 am – 10:00 pm</div>
+      <div style="margin-top:0.8rem;font-size:0.7rem;color:rgba(245,240,232,0.3);">Closed Mondays</div>
+    </div>
+
+  </div>
+
+  <div class="exp-text">
+    <p class="section-label">The Experience</p>
+    <h2 class="section-title">More Than a Meal.<br><strong>A Mood.</strong></h2>
+
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon">🔥</div>
+        <div>
+          <div class="feature-title">Live Teppanyaki</div>
+          <div class="feature-desc">Watch your meal sizzle on the iron griddle. The smoke, the sear, the spectacle — all part of the experience.</div>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🍺</div>
+        <div>
+          <div class="feature-title">Cold Craft Beverages</div>
+          <div class="feature-desc">Ice-cold beers and refreshing drinks to wash down every skewer. The izakaya way.</div>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🎵</div>
+        <div>
+          <div class="feature-title">Anime Soundtrack</div>
+          <div class="feature-desc">From SOULSOUP to classic OPs — our playlist sets the tone for the night. Eat. Drink. Vibe.</div>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🧑‍🍳</div>
+        <div>
+          <div class="feature-title">Fine Dining Heritage</div>
+          <div class="feature-desc">Our chef honed his craft at Lawry's The Prime Rib. That precision comes through in every dish we serve.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <p class="section-label" style="justify-content:center">What Guests Say</p>
+  <h2 class="section-title" style="font-size:clamp(1.8rem,3.5vw,2.8rem)">Loved by the Neighbourhood</h2>
+
+  <div class="reviews-grid">
+    <div class="review-card">
+      <div class="review-quote">"</div>
+      <p class="review-text">The food was good and reasonably priced. The waiters were friendly and helpful. Truly a great place — we'll be back.</p>
+      <div class="review-author">Banana 能量</div>
+      <div class="review-platform">Trip.com · ⭐⭐⭐⭐⭐</div>
+    </div>
+    <div class="review-card">
+      <div class="review-quote">"</div>
+      <p class="review-text">The Ikayaki is massive and totally worth it. The squid was perfectly charred. The add-ons for just $2 more make the set meal feel like a steal.</p>
+      <div class="review-author">Eatbook.sg</div>
+      <div class="review-platform">Editorial Review · Recommended</div>
+    </div>
+    <div class="review-card">
+      <div class="review-quote">"</div>
+      <p class="review-text">Wagyu beef steak, Chicken Mentaiko rice set, fried squid tentacles — the food was out of this world. West siders be jealous!</p>
+      <div class="review-author">VelvetSpider</div>
+      <div class="review-platform">Lemon8 · ⭐⭐⭐⭐⭐</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"><div class="divider-line"></div><div class="divider-mark">◆</div><div class="divider-line"></div></div>
+
+<!-- VISIT -->
+<section class="visit" id="visit">
+  <div>
+    <p class="section-label">Find Us</p>
+    <h2 class="section-title" style="margin-bottom:3rem;">Come Visit<br><strong>Little Tokio</strong></h2>
+
+    <div class="info-block">
+      <div class="info-block-title">Address</div>
+      <div class="info-rows">
+        <div class="info-row">
+          <span class="info-row-key">Location</span>
+          <span class="info-row-val">824 Tampines Street 81, #01-22<br>Singapore 520824</span>
+        </div>
+        <div class="info-row">
+          <span class="info-row-key">Bus Stop</span>
+          <span class="info-row-val">Blk 828 — Bus 18, 28, 291</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-block">
+      <div class="info-block-title">Opening Hours</div>
+      <div class="info-rows">
+        <div class="info-row">
+          <span class="info-row-key">Tue – Sun</span>
+          <span class="info-row-val">11:30 am – 10:00 pm</span>
+        </div>
+        <div class="info-row">
+          <span class="info-row-key">Monday</span>
+          <span class="info-row-val" style="color:var(--red)">Closed</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-block">
+      <div class="info-block-title">Contact</div>
+      <div class="info-rows">
+        <div class="info-row">
+          <span class="info-row-key">Phone</span>
+          <span class="info-row-val"><a href="tel:+6569040866" style="color:var(--gold);text-decoration:none;">+65 6904 0866</a></span>
+        </div>
+        <div class="info-row">
+          <span class="info-row-key">Note</span>
+          <span class="info-row-val" style="color:rgba(245,240,232,0.4);font-size:0.78rem;">Not halal-certified · Outdoor seating available</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <a href="https://maps.google.com/?q=824+Tampines+Street+81+Singapore" target="_blank" class="map-placeholder" style="display:flex;text-decoration:none;">
+      <div class="map-grid"></div>
+      <div class="map-pin">📍</div>
+      <div class="map-address">824 Tampines Street 81<br>#01-22, Singapore 520824</div>
+      <div class="map-cta">Open in Google Maps ↗</div>
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <div class="footer-logo">Little Tokio</div>
+    <div class="footer-tagline">Teppanyaki × Izakaya · Tampines</div>
+    <div class="footer-jp">東京<br>酒場</div>
+  </div>
+
+  <div>
+    <div class="footer-links">
+      <a href="#menu">Menu</a>
+      <a href="#experience">About Us</a>
+      <a href="#visit">Location & Hours</a>
+      <a href="tel:+6569040866">+65 6904 0866</a>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div>824 Tampines St 81 #01-22</div>
+    <div>Singapore 520824</div>
+    <div style="margin-top:1rem;opacity:0.5;">© 2025 Little Tokio. All rights reserved.</div>
+  </div>
+</footer>
+
+<script>
+  // Menu filter
+  function filterMenu(cat, btn) {
+    document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+
+    const items = document.querySelectorAll('.menu-item');
+    items.forEach(item => {
+      if (cat === 'all' || item.dataset.cat === cat) {
+        item.style.display = 'block';
+      } else {
+        item.style.display = 'none';
+      }
+    });
+  }
+
+  // Intersection observer for subtle reveals
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.menu-item, .review-card, .feature, .info-block').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+  });
+
+  // Nav background on scroll
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 50) {
+      nav.style.background = 'rgba(10, 8, 6, 0.97)';
+    } else {
+      nav.style.background = 'linear-gradient(to bottom, rgba(15,12,10,0.95), transparent)';
+    }
+  });
+</script>
+</body>
+</html>
